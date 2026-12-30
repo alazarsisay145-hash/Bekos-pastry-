@@ -21,9 +21,7 @@
     .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
     .row:first-child{border-top:0}
     input,select{width:100%;padding:10px;border:1px solid #d5d7d2;border-radius:4px;background:#fff}
-    .field{margin-bottom:10px}
-    .hide{display:none!important}
-    .login{max-width:380px;margin:10vh auto}
+    .field{margin-bottom:10px}.hide{display:none!important}.login{max-width:380px;margin:10vh auto}
     @media(max-width:820px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
@@ -36,144 +34,57 @@
     <button class="btn primary" style="width:100%" onclick="signIn()">Sign in</button>
     <p id="authMsg" class="muted"></p>
   </div>
-
   <div id="staffApp" class="wrap hide">
     <header>
-      <div>
-        <strong>Beko's Pastry · Staff Portal</strong>
-        <div id="roleBadge" class="muted"></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn" href="./menu.html" target="_blank" rel="noopener">Menu</a>
-        <button class="btn" onclick="signOut()">Sign out</button>
-      </div>
+      <div><strong>Beko's Pastry · Staff Portal</strong><div id="roleBadge" class="muted"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="./menu.html" target="_blank" rel="noopener">Menu</a><button class="btn" onclick="signOut()">Sign out</button></div>
     </header>
-
     <div class="tabs">
       <button class="btn primary" id="tabPos" onclick="setTab('pos')">Quick Sale</button>
       <button class="btn" id="tabOrders" onclick="setTab('orders')">Cake Orders</button>
       <button class="btn" id="tabMove" onclick="setTab('move')">Usage / Waste</button>
     </div>
-
     <section id="secPos" class="grid">
-      <div class="panel">
-        <h3>Sellable Items</h3>
-        <input id="q" placeholder="Search…" oninput="renderProducts()" style="margin-bottom:10px">
-        <div id="products" class="products"></div>
-      </div>
-      <div class="panel">
-        <h3>Basket</h3>
-        <div id="cart"></div>
-        <div class="row"><strong>Total</strong><strong id="total">ETB 0.00</strong></div>
-        <div class="field"><label>Payment</label><select id="pay"><option>Cash</option><option>Telebirr</option><option>CBE</option><option>Dashen</option><option>Awash</option></select></div>
-        <button class="btn primary" style="width:100%" onclick="checkout()">Complete sale</button>
-      </div>
+      <div class="panel"><h3>Sellable Items</h3><input id="q" placeholder="Search…" oninput="renderProducts()" style="margin-bottom:10px"><div id="products" class="products"></div></div>
+      <div class="panel"><h3>Basket</h3><div id="cart"></div><div class="row"><strong>Total</strong><strong id="total">ETB 0.00</strong></div><div class="field"><label>Payment</label><select id="pay"><option>Cash</option><option>Telebirr</option><option>CBE</option><option>Dashen</option><option>Awash</option></select></div><button class="btn primary" style="width:100%" onclick="checkout()">Complete sale</button></div>
     </section>
-
-    <section id="secOrders" class="panel hide">
-      <h3>Cake &amp; Torta Orders</h3>
-      <div id="orders"></div>
-    </section>
-
-    <section id="secMove" class="panel hide">
-      <h3>Log Kitchen Usage / Waste</h3>
-      <div class="field"><label>Item</label><select id="mItem"></select></div>
-      <div class="field"><label>Type</label><select id="mType"><option value="kitchen_usage">Kitchen usage (-)</option><option value="waste">Waste (-)</option></select></div>
-      <div class="field"><label>Quantity</label><input id="mQty" type="number" step="0.001" min="0.001"></div>
-      <div class="field"><label>Note</label><input id="mNote"></div>
-      <button class="btn primary" onclick="saveMove()">Save log</button>
-    </section>
+    <section id="secOrders" class="panel hide"><h3>Cake &amp; Torta Orders</h3><div id="orders"></div></section>
+    <section id="secMove" class="panel hide"><h3>Log Kitchen Usage / Waste</h3><div class="field"><label>Item</label><select id="mItem"></select></div><div class="field"><label>Type</label><select id="mType"><option value="kitchen_usage">Kitchen usage (-)</option><option value="waste">Waste (-)</option></select></div><div class="field"><label>Quantity</label><input id="mQty" type="number" step="0.001" min="0.001"></div><div class="field"><label>Note</label><input id="mNote"></div><button class="btn primary" onclick="saveMove()">Save log</button></section>
   </div>
-
   <script>
     const SUPABASE_URL='https://ixqmpjdwunywvqirgjcx.supabase.co';
     const SUPABASE_ANON_KEY='sb_publishable_n9oteOIgodgNgFWI-zfOhA_AF1BHU4e';
-    const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true}});
+    let sb=null;try{if(window.supabase?.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true}});}catch(e){sb=null;}
     let items=[],orders=[],cart={},role=null;
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt=n=>'ETB '+Number(n||0).toLocaleString('en-ET',{minimumFractionDigits:2,maximumFractionDigits:2});
-
-    function setTab(t){
-      ['pos','orders','move'].forEach(k=>{
-        document.getElementById('sec'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!==t);
-        document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('primary',k===t);
-      });
-    }
-
-    async function signIn(){
-      const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-      authMsg.textContent=error?error.message:'';
-      if(!error)boot();
-    }
-    async function signOut(){await sb.auth.signOut();location.reload();}
-
+    function setTab(t){['pos','orders','move'].forEach(k=>{document.getElementById('sec'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hide',k!==t);document.getElementById('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('primary',k===t);});}
+    async function signIn(){if(!sb)return;const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:password.value});authMsg.textContent=error?error.message:'';if(!error)boot();}
+    async function signOut(){if(sb)await sb.auth.signOut();location.reload();}
     async function boot(){
-      const {data:{session}}=await sb.auth.getSession();
-      if(!session)return;
+      if(!sb){authMsg.textContent='Supabase client unavailable.';return;}
+      const {data:{session}}=await sb.auth.getSession();if(!session)return;
       const {data:r}=await sb.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle();
       role=r?.role||null;
-      if(!['staff','manager','owner'].includes(role)){
-        authMsg.textContent='No staff role assigned. Contact the owner.';
-        await sb.auth.signOut();
-        return;
-      }
-      loginBox.classList.add('hide');
-      staffApp.classList.remove('hide');
+      if(!['staff','manager','owner'].includes(role)){authMsg.textContent='No staff role assigned.';await sb.auth.signOut();return;}
+      loginBox.classList.add('hide');staffApp.classList.remove('hide');
       roleBadge.textContent=`Signed in as ${session.user.email} · ${role}`;
       await refresh();
       sb.channel('staff-orders').on('postgres_changes',{event:'*',schema:'public',table:'cake_orders'},refresh).subscribe();
     }
-
     async function refresh(){
-      const [i,o]=await Promise.all([
-        sb.from('items').select('*').eq('is_active',true).order('name'),
-        sb.from('cake_orders').select('*').order('created_at',{ascending:false}).limit(100)
-      ]);
+      const [i,o]=await Promise.all([sb.from('items').select('*').eq('is_active',true).order('name'),sb.from('cake_orders').select('*').order('created_at',{ascending:false}).limit(100)]);
       items=i.data||[];orders=o.data||[];
       mItem.innerHTML=items.map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(x.unit)})</option>`).join('');
       renderProducts();renderCart();renderOrders();
     }
-
-    function renderProducts(){
-      const term=(q.value||'').toLowerCase();
-      const list=items.filter(x=>Number(x.selling_price)>0&&x.name.toLowerCase().includes(term));
-      products.innerHTML=list.map(x=>`<button class="prod" onclick="add('${x.id}')"><strong>${esc(x.name)}</strong><div class="muted">${fmt(x.selling_price)}</div></button>`).join('');
-    }
+    function renderProducts(){const term=(q.value||'').toLowerCase();const list=items.filter(x=>Number(x.selling_price)>0&&x.name.toLowerCase().includes(term));products.innerHTML=list.map(x=>`<button class="prod" onclick="add('${x.id}')"><strong>${esc(x.name)}</strong><div class="muted">${fmt(x.selling_price)}</div></button>`).join('');}
     function add(id){cart[id]=(cart[id]||0)+1;renderCart();}
-    function renderCart(){
-      const entries=Object.entries(cart).filter(([,v])=>v>0);
-      cart.innerHTML=entries.map(([id,qty])=>{
-        const x=items.find(i=>i.id===id);
-        return `<div class="row"><span>${qty}× ${esc(x?.name||'Item')}</span><strong>${fmt(qty*(x?.selling_price||0))}</strong></div>`;
-      }).join('')||'<p class="muted">Basket empty</p>';
-      total.textContent=fmt(entries.reduce((s,[id,qty])=>s+qty*(items.find(i=>i.id===id)?.selling_price||0),0));
-    }
-
-    async function checkout(){
-      const entries=Object.entries(cart).filter(([,v])=>v>0);
-      if(!entries.length)return alert('Add items first');
-      const totalAmt=entries.reduce((s,[id,qty])=>s+qty*(items.find(i=>i.id===id)?.selling_price||0),0);
-      const note=entries.map(([id,qty])=>`${qty}× ${items.find(i=>i.id===id)?.name}`).join(', ');
-      const {data:sale,error}=await sb.from('sales').insert({total:totalAmt,payment_method:pay.value,notes:note}).select().single();
-      if(error)return alert(error.message);
-      for(const [id,qty] of entries){
-        await sb.from('stock_movements').insert({item_id:id,movement_type:'sale',quantity:-qty,reference_id:sale.id,note:'Staff POS'});
-      }
-      cart={};await refresh();alert('Sale recorded');
-    }
-
-    function renderOrders(){
-      const states=['pending','deposit_confirmed','baking','ready','completed','cancelled'];
-      orders.innerHTML=orders.map(o=>`<div class="row"><div><strong>${esc(o.customer_name)}</strong> · ${esc(o.flavor||'')} · ${esc(o.phone||'')}<div class="muted">${fmt(o.total_amount)} · Deposit ${fmt(o.deposit_paid)}</div></div><select onchange="upd('${o.id}',this.value)">${states.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<p class="muted">No orders</p>';
-    }
+    function renderCart(){const entries=Object.entries(cart).filter(([,v])=>v>0);document.getElementById('cart').innerHTML=entries.map(([id,qty])=>{const x=items.find(i=>i.id===id);return `<div class="row"><span>${qty}× ${esc(x?.name||'Item')}</span><strong>${fmt(qty*(x?.selling_price||0))}</strong></div>`;}).join('')||'<p class="muted">Basket empty</p>';total.textContent=fmt(entries.reduce((s,[id,qty])=>s+qty*(items.find(i=>i.id===id)?.selling_price||0),0));}
+    async function checkout(){const entries=Object.entries(cart).filter(([,v])=>v>0);if(!entries.length)return alert('Add items first');const totalAmt=entries.reduce((s,[id,qty])=>s+qty*(items.find(i=>i.id===id)?.selling_price||0),0);const note=entries.map(([id,qty])=>`${qty}× ${items.find(i=>i.id===id)?.name}`).join(', ');const {data:sale,error}=await sb.from('sales').insert({total:totalAmt,payment_method:pay.value,notes:note}).select().single();if(error)return alert(error.message);for(const [id,qty] of entries){await sb.from('stock_movements').insert({item_id:id,movement_type:'sale',quantity:-qty,reference_id:sale.id,note:'Staff POS'});}cart={};await refresh();alert('Sale recorded');}
+    function renderOrders(){const states=['pending','deposit_confirmed','baking','ready','completed','cancelled'];document.getElementById('orders').innerHTML=orders.map(o=>`<div class="row"><div><strong>${esc(o.customer_name)}</strong> · ${esc(o.flavor||'')} · ${esc(o.phone||'')}<div class="muted">${fmt(o.total_amount)} · Deposit ${fmt(o.deposit_paid)}</div></div><select onchange="upd('${o.id}',this.value)">${states.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<p class="muted">No orders</p>';}
     async function upd(id,status){await sb.from('cake_orders').update({status}).eq('id',id);await refresh();}
-
-    async function saveMove(){
-      const qty=Number(mQty.value);if(!qty||qty<=0)return alert('Enter quantity');
-      const {error}=await sb.from('stock_movements').insert({item_id:mItem.value,movement_type:mType.value,quantity:-Math.abs(qty),note:mNote.value});
-      if(error)return alert(error.message);
-      mQty.value='';mNote.value='';alert('Logged');
-    }
+    async function saveMove(){const qty=Number(mQty.value);if(!qty||qty<=0)return alert('Enter quantity');const {error}=await sb.from('stock_movements').insert({item_id:mItem.value,movement_type:mType.value,quantity:-Math.abs(qty),note:mNote.value});if(error)return alert(error.message);mQty.value='';mNote.value='';alert('Logged');}
     boot();
   </script>
 </body>
