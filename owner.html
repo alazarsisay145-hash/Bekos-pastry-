@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
 .bar-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}.bar{width:100%;background:linear-gradient(180deg,var(--accent),#4d88ad);border-radius:8px 8px 0 0;min-height:4px}
 .hide{display:none!important}.login{max-width:420px;margin:10vh auto}.field{margin-bottom:11px}.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,0.86)}
 .modal-bg{position:fixed;inset:0;background:rgba(19,32,44,0.45);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal-bg.open{display:flex}.modal{border-radius:22px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto}
-.err-box{background:rgba(185,28,28,0.12);border:1px solid rgba(185,28,28,0.35);color:var(--bad);padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:12px;display:none}
+.err-box{background:rgba(185,28,28,0.12);border:1px solid rgba(185,28,28,0.35);color:var(--bad);padding:10px 12px;border-radius:10px;font-size:12.5px;margin-bottom:12px;display:none;white-space:pre-wrap}
 .preview{width:100%;max-height:180px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-top:8px;display:none}
 .thumb{width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid var(--line);vertical-align:middle;margin-right:8px;background:rgba(255,255,255,0.5)}
 @media(max-width:980px){.shell{grid-template-columns:1fr}aside{margin:12px 12px 0;flex-direction:row;flex-wrap:wrap}.kpis,.two{grid-template-columns:1fr}}
@@ -74,7 +74,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
     <main>
       <div class="top glass-strong">
         <div><div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent)">EXECUTIVE COMMAND</div><h1 id="title" style="margin:2px 0 0;font:600 28px var(--serif)">Overview</h1></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="openItem()">+ Add Item</button><button class="btn" onclick="exportCSV()">Sales CSV</button><button class="btn" onclick="exportJSON()">Backup JSON</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="btn sm" style="pointer-events:none" id="catalogVal">Stock Value: ETB 0</span>
+          <button class="btn primary" onclick="openItem()">+ Add Item</button>
+          <button class="btn" onclick="exportCSV()">Sales CSV</button>
+          <button class="btn" onclick="exportJSON()">Backup JSON</button>
+        </div>
       </div>
       <section id="tab-overview">
         <div class="kpis">
@@ -90,7 +95,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
       </section>
       <section id="tab-catalog" class="glass panel hide">
         <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-          <input id="q" placeholder="Search items…" oninput="renderCatalog()" style="max-width:280px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,0.86)">
+          <input id="q" placeholder="Search items…" oninput="renderCatalog()" style="max-width:260px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,0.86)">
+          <select id="catFilter" onchange="renderCatalog()" style="max-width:190px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,0.86)">
+            <option value="">All categories</option>
+            <option>Tortas</option><option>Cake Slices</option><option>Pastries</option><option>Drinks</option>
+          </select>
           <button class="btn primary" onclick="openItem()">+ Add Item</button>
         </div>
         <div style="overflow:auto"><table><thead><tr><th>Item</th><th>Category</th><th>Type</th><th>Stock</th><th>Cost</th><th>Price</th><th>Margin</th><th>Status</th><th>Actions</th></tr></thead><tbody id="catRows"></tbody></table></div>
@@ -130,33 +139,30 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
         <input id="mFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="syncPreviewFromFile()">
         <img id="mPreview" class="preview" alt="Selected photo preview">
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="modal.classList.remove('open')">Cancel</button><button class="btn primary" id="saveBtn" onclick="saveItem()">Save Item</button></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="saveBtn" onclick="saveItem()">Save Item</button></div>
     </div>
   </div>
   <script>
     const SUPABASE_URL='https://ixqmpjdwunywvqirgjcx.supabase.co';
     const SUPABASE_ANON_KEY='sb_publishable_n9oteOIgodgNgFWI-zfOhA_AF1BHU4e';
+    const ALLOWED_TYPES=['finished_good','raw_material','packaging'];
     let sb=null;try{if(window.supabase?.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true}});}catch{sb=null;}
     let state={items:[],sales:[],purchases:[],orders:[]},tab='overview',previewObjectUrl=null;
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt=n=>'ETB '+Number(n||0).toLocaleString('en-ET',{maximumFractionDigits:0});
-    function showErr(msg){modalErr.textContent=msg;modalErr.style.display='block';}
+    function showErr(err){
+      const msg=typeof err==='string'?err:[err?.message,err?.code?`Code: ${err.code}`:'',err?.hint?`Hint: ${err.hint}`:''].filter(Boolean).join('\n');
+      modalErr.textContent=msg||'Failed to save item.';modalErr.style.display='block';
+    }
     function clearErr(){modalErr.textContent='';modalErr.style.display='none';}
+    function closeModal(){if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}modal.classList.remove('open');}
     function setPreview(src){
       if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
       if(!src){mPreview.src='';mPreview.style.display='none';return;}
       mPreview.src=src;mPreview.style.display='block';
     }
-    function syncPreviewFromFile(){
-      const f=mFile.files?.[0];
-      if(!f)return syncPreviewFromUrl();
-      previewObjectUrl=URL.createObjectURL(f);
-      mPreview.src=previewObjectUrl;mPreview.style.display='block';
-    }
-    function syncPreviewFromUrl(){
-      if(mFile.files?.[0])return;
-      setPreview(mUrl.value.trim());
-    }
+    function syncPreviewFromFile(){const f=mFile.files?.[0];if(!f)return syncPreviewFromUrl();previewObjectUrl=URL.createObjectURL(f);mPreview.src=previewObjectUrl;mPreview.style.display='block';}
+    function syncPreviewFromUrl(){if(mFile.files?.[0])return;setPreview(mUrl.value.trim());}
     function renderNav(){const defs=[['overview','Overview'],['catalog','Catalog & Stock'],['buying','Suppliers'],['orders','Cake Orders']];nav.innerHTML=defs.map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="go('${k}')">${l}</button>`).join('');}
     function go(k){tab=k;['overview','catalog','buying','orders'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hide',t!==k));title.textContent={overview:'Overview',catalog:'Catalog & Stock',buying:'Suppliers & Buying',orders:'Cake Orders'}[k];renderNav();render();}
     async function signIn(){if(!sb)return;const {error}=await sb.auth.signInWithPassword({email:loginEmail.value.trim(),password:loginPassword.value});loginMsg.textContent=error?error.message:'';if(!error)boot();}
@@ -182,6 +188,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
       const ts=state.sales.filter(x=>x.created_at?.slice(0,10)===today);
       const rev=ts.reduce((a,x)=>a+Number(x.total||0),0);
       const buy=state.purchases.filter(x=>x.created_at?.slice(0,10)===today).reduce((a,x)=>a+Number(x.total_cost||0),0);
+      const stockVal=state.items.filter(x=>x.is_active).reduce((a,x)=>a+Number(x.stock_on_hand||0)*Number(x.buying_cost||0),0);
+      catalogVal.textContent='Stock Value: '+fmt(stockVal);
       kRev.textContent=fmt(rev);kBuy.textContent=fmt(buy);kOrders.textContent=state.orders.filter(x=>!['completed','cancelled'].includes(x.status)).length;
       const sellable=state.items.filter(x=>Number(x.selling_price)>0);
       const avgM=sellable.length?Math.round(sellable.reduce((a,x)=>a+((Number(x.selling_price)-Number(x.buying_cost||0))/Number(x.selling_price))*100,0)/sellable.length):0;
@@ -198,23 +206,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
       ordRows.innerHTML=state.orders.map(o=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><div><strong>${esc(o.customer_name)}</strong> · ${esc(o.flavor||'')} · ${esc(o.phone||'')}</div><span class="badge ok">${esc(o.status)}</span></div>`).join('')||'<span style="color:var(--muted)">No orders.</span>';
     }
     function renderCatalog(){
-      const term=(q?.value||'').toLowerCase();
-      catRows.innerHTML=state.items.filter(x=>x.name.toLowerCase().includes(term)).map(x=>{const p=Number(x.selling_price||0),c=Number(x.buying_cost||0),m=p>0?Math.round(((p-c)/p)*100)+'%':'—';return `<tr><td>${x.image_url?`<img class="thumb" src="${esc(x.image_url)}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.display='none'">`:''}<b>${esc(x.name)}</b></td><td>${esc(x.category_name||'—')}</td><td>${esc(x.type||'finished_good')}</td><td>${x.stock_on_hand||0}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${m}</td><td><span class="badge ${x.is_active?'ok':'bad'}">${x.is_active?'Active':'Archived'}</span></td><td style="display:flex;gap:6px"><button class="btn sm" onclick="editItem('${x.id}')">Edit</button><button class="btn sm" onclick="toggleArchive('${x.id}')">${x.is_active?'Archive':'Restore'}</button></td></tr>`;}).join('');
+      const term=(q?.value||'').toLowerCase(),cat=catFilter?.value||'';
+      catRows.innerHTML=state.items.filter(x=>(!cat||x.category_name===cat)&&x.name.toLowerCase().includes(term)).map(x=>{const p=Number(x.selling_price||0),c=Number(x.buying_cost||0),m=p>0?Math.round(((p-c)/p)*100)+'%':'—';return `<tr><td>${x.image_url?`<img class="thumb" src="${esc(x.image_url)}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.display='none'">`:''}<b>${esc(x.name)}</b></td><td>${esc(x.category_name||'—')}</td><td>${esc(x.type||'finished_good')}</td><td>${x.stock_on_hand||0}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${m}</td><td><span class="badge ${x.is_active?'ok':'bad'}">${x.is_active?'Active':'Archived'}</span></td><td style="display:flex;gap:6px"><button class="btn sm" onclick="editItem('${x.id}')">Edit</button><button class="btn sm" onclick="toggleArchive('${x.id}')">${x.is_active?'Archive':'Restore'}</button></td></tr>`;}).join('');
     }
     function openItem(){clearErr();mId.value='';mTitle.textContent='Add Item';mName.value='';mDesc.value='';mCat.value='Pastries';mType.value='finished_good';mUnit.value='piece';mReorder.value='0';mCost.value='0';mPrice.value='0';mUrl.value='';mFile.value='';setPreview('');modal.classList.add('open');}
-    function editItem(id){clearErr();const x=state.items.find(i=>i.id===id);if(!x)return;mId.value=x.id;mTitle.textContent='Edit Item';mName.value=x.name;mDesc.value=x.description||'';mCat.value=x.category_name||'';mType.value=x.type||'finished_good';mUnit.value=x.unit||'piece';mReorder.value=x.reorder_point||0;mCost.value=x.buying_cost||0;mPrice.value=x.selling_price||0;mUrl.value=x.image_url||'';mFile.value='';setPreview(x.image_url||'');modal.classList.add('open');}
+    function editItem(id){clearErr();const x=state.items.find(i=>i.id===id);if(!x)return;mId.value=x.id;mTitle.textContent='Edit Item';mName.value=x.name;mDesc.value=x.description||'';mCat.value=x.category_name||'';mType.value=ALLOWED_TYPES.includes(x.type)?x.type:'finished_good';mUnit.value=x.unit||'piece';mReorder.value=x.reorder_point||0;mCost.value=x.buying_cost||0;mPrice.value=x.selling_price||0;mUrl.value=x.image_url||'';mFile.value='';setPreview(x.image_url||'');modal.classList.add('open');}
     async function saveItem(){
       clearErr();
       const name=mName.value.trim();if(!name)return showErr('Item name is required.');
-      const typeVal=mType.value||'finished_good';
+      const typeVal=ALLOWED_TYPES.includes(mType.value)?mType.value:'finished_good';
       saveBtn.disabled=true;saveBtn.textContent='Saving…';
       try{
         let imgUrl=mUrl.value.trim()||null;const f=mFile.files?.[0];
         if(f){
           const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';
           const path=`${mId.value||crypto.randomUUID()}/${Date.now()}.${ext}`;
-          const up=await sb.storage.from('menu-images').upload(path,f,{upsert:true,contentType:f.type});
-          if(up.error)throw new Error('Photo upload: '+up.error.message);
+          const up=await sb.storage.from('menu-images').upload(path,f,{upsert:false,contentType:f.type});
+          if(up.error)throw up.error;
           imgUrl=sb.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
           mUrl.value=imgUrl;
         }
@@ -243,9 +251,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px
           };
           res=mId.value?await sb.from('items').update(fallback).eq('id',mId.value):await sb.from('items').insert(fallback);
         }
-        if(res.error)throw new Error(res.error.message);
-        modal.classList.remove('open');await refresh();
-      }catch(e){showErr(e.message||'Failed to save item.');}
+        if(res.error)throw res.error;
+        closeModal();await refresh();
+      }catch(e){showErr(e);}
       finally{saveBtn.disabled=false;saveBtn.textContent='Save Item';}
     }
     async function toggleArchive(id){const x=state.items.find(i=>i.id===id);if(!x)return;const {error}=await sb.from('items').update({is_active:!x.is_active}).eq('id',id);if(error)return alert(error.message);await refresh();}
