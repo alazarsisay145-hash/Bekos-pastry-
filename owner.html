@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F2EE"><title>Beko's Pastry — Owner Console</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--ink:#151413;--muted:#686660;--line:#e3dfd7;--accent:#234e70;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:8px}
+.brand{font:700 20px/1.1 Georgia,serif;padding:4px 8px 14px;border-bottom:1px solid var(--line)}
+.nav button{display:flex;width:100%;border:0;background:transparent;padding:11px 12px;border-radius:8px;text-align:left;cursor:pointer;font-weight:600;color:var(--muted)}
+.nav button.active{background:#eaf1f6;color:var(--accent)}
+main{padding:26px 30px 64px;max-width:1440px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpi strong{display:block;font-size:24px;margin-top:6px}
+.two{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:8px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.sm{padding:6px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.badge{padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}.ok{background:#eaf7ee;color:var(--ok)}.bad{background:#fee2e2;color:var(--bad)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:180px;padding-top:18px}
+.bar-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar{width:100%;background:var(--accent);border-radius:6px 6px 0 0;min-height:4px}
+.hide{display:none!important}.login{max-width:410px;margin:10vh auto}.field{margin-bottom:11px}.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.modal-bg{position:fixed;inset:0;background:rgba(21,20,19,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}.modal-bg.open{display:flex}.modal{background:#fff;border-radius:14px;padding:22px;width:min(540px,100%);max-height:90vh;overflow:auto}
+@media(max-width:960px){.shell{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.kpis,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div id="loginBox" class="panel login">
+    <h2 style="margin:0 0 6px">Owner Console</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Restricted to verified <b>owner</b> accounts.</p>
+    <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%" onclick="signIn()">Sign In</button>
+    <p id="loginMsg" style="color:var(--muted)"></p>
+  </div>
+  <div id="app" class="shell hide">
+    <aside>
+      <div class="brand">Beko's Pastry<div style="font:600 11px sans-serif;color:var(--muted);margin-top:4px" id="who">Owner</div></div>
+      <nav class="nav" id="nav"></nav>
+      <div style="margin-top:auto;display:grid;gap:6px">
+        <a class="btn sm" href="./menu.html" target="_blank" rel="noopener">Customer Menu</a>
+        <a class="btn sm" href="./staff.html" target="_blank" rel="noopener">Staff Portal</a>
+        <button class="btn sm" onclick="logout()">Sign out</button>
+      </div>
+    </aside>
+    <main>
+      <div class="top">
+        <div><div style="font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--accent)">EXECUTIVE COMMAND</div><h1 id="title" style="margin:2px 0 0;font:600 28px Georgia,serif">Overview</h1></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="openItem()">+ Add Menu / Stock Item</button><button class="btn" onclick="exportCSV()">Sales CSV</button><button class="btn" onclick="exportJSON()">Backup JSON</button></div>
+      </div>
+      <section id="tab-overview">
+        <div class="kpis">
+          <div class="kpi"><span style="color:var(--muted);font-size:12px">Today's Revenue</span><strong id="kRev">ETB 0</strong></div>
+          <div class="kpi"><span style="color:var(--muted);font-size:12px">Today's Buying</span><strong id="kBuy">ETB 0</strong></div>
+          <div class="kpi"><span style="color:var(--muted);font-size:12px">Gross Margin Est.</span><strong id="kMargin">0%</strong></div>
+          <div class="kpi"><span style="color:var(--muted);font-size:12px">Active Cake Orders</span><strong id="kOrders">0</strong></div>
+        </div>
+        <div class="two">
+          <div class="panel"><h3 style="margin:0 0 6px">7-Day Revenue Trend</h3><div class="bars" id="chart"></div></div>
+          <div class="panel"><h3 style="margin:0 0 10px">Low-Stock Radar</h3><div id="lowStock"></div></div>
+        </div>
+      </section>
+      <section id="tab-catalog" class="panel hide">
+        <div style="display:flex;gap:10px;margin-bottom:12px"><input id="q" placeholder="Search items…" oninput="renderCatalog()" style="max-width:280px;padding:9px 12px;border:1px solid var(--line);border-radius:8px"></div>
+        <div style="overflow:auto"><table><thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Cost</th><th>Price</th><th>Margin</th><th>Status</th><th></th></tr></thead><tbody id="catRows"></tbody></table></div>
+      </section>
+      <section id="tab-buying" class="panel hide">
+        <h3 style="margin:0 0 12px">Record Supplier Purchase</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          <div class="field"><label>Item</label><select id="bItem"></select></div>
+          <div class="field"><label>Qty</label><input id="bQty" type="number" step="0.001" min="0.001"></div>
+          <div class="field"><label>Unit Cost</label><input id="bCost" type="number" step="0.01" min="0"></div>
+          <div class="field"><label>Method</label><select id="bPay"><option>Cash</option><option>Telebirr</option><option>CBE</option><option>Dashen</option><option>Awash</option><option>Credit</option></select></div>
+        </div>
+        <div class="field"><label>Supplier / Note</label><input id="bNote"></div>
+        <button class="btn primary" onclick="savePurchase()">Save Purchase</button>
+      </section>
+      <section id="tab-orders" class="panel hide"><h3 style="margin:0 0 12px">All Cake Orders</h3><div id="ordRows"></div></section>
+    </main>
+  </div>
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h3 id="mTitle" style="margin:0 0 12px">Item</h3><input id="mId" type="hidden">
+      <div class="field"><label>Name</label><input id="mName"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field"><label>Category</label><select id="mCat"><option value="">Internal</option><option>Tortas</option><option>Cake Slices</option><option>Pastries</option><option>Drinks</option></select></div>
+        <div class="field"><label>Type</label><select id="mType"><option value="finished_good">Finished good</option><option value="raw_material">Raw material</option><option value="packaging">Packaging</option></select></div>
+        <div class="field"><label>Unit</label><select id="mUnit"><option>piece</option><option>kg</option><option>litre</option><option>pack</option><option>box</option></select></div>
+        <div class="field"><label>Reorder Point</label><input id="mReorder" type="number" step="0.001" value="0"></div>
+        <div class="field"><label>Buying Cost</label><input id="mCost" type="number" step="0.01" value="0"></div>
+        <div class="field"><label>Selling Price</label><input id="mPrice" type="number" step="0.01" value="0"></div>
+      </div>
+      <div class="field"><label>Photo URL</label><input id="mUrl" type="url"></div>
+      <div class="field"><label>Upload Photo (menu-images)</label><input id="mFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="modal.classList.remove('open')">Cancel</button><button class="btn primary" onclick="saveItem()">Save</button></div>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL='https://ixqmpjdwunywvqirgjcx.supabase.co';
+    const SUPABASE_ANON_KEY='sb_publishable_n9oteOIgodgNgFWI-zfOhA_AF1BHU4e';
+    let sb=null;try{if(window.supabase?.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true}});}catch{sb=null;}
+    let state={items:[],sales:[],purchases:[],orders:[]},tab='overview';
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt=n=>'ETB '+Number(n||0).toLocaleString('en-ET',{maximumFractionDigits:0});
+    function renderNav(){const defs=[['overview','Overview'],['catalog','Catalog & Stock'],['buying','Suppliers'],['orders','Cake Orders']];nav.innerHTML=defs.map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="go('${k}')">${l}</button>`).join('');}
+    function go(k){tab=k;['overview','catalog','buying','orders'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hide',t!==k));title.textContent={overview:'Overview',catalog:'Catalog & Stock',buying:'Suppliers & Buying',orders:'Cake Orders'}[k];renderNav();render();}
+    async function signIn(){if(!sb)return;const {error}=await sb.auth.signInWithPassword({email:loginEmail.value.trim(),password:loginPassword.value});loginMsg.textContent=error?error.message:'';if(!error)boot();}
+    async function logout(){if(sb)await sb.auth.signOut();location.reload();}
+    async function boot(){
+      renderNav();if(!sb){loginMsg.textContent='Supabase unavailable.';return;}
+      const {data:{session}}=await sb.auth.getSession();if(!session)return;
+      const {data:rows,error}=await sb.from('user_roles').select('role').eq('user_id',session.user.id).limit(1);
+      if(error){loginMsg.textContent='Role error: '+error.message;return;}
+      if(rows?.[0]?.role!=='owner'){loginMsg.textContent='Owner role required. Use staff.html for staff accounts.';await sb.auth.signOut();return;}
+      loginBox.classList.add('hide');app.classList.remove('hide');who.textContent=session.user.email;
+      await refresh();
+    }
+    async function refresh(){
+      const [i,s,p,o]=await Promise.all([sb.from('items').select('*').order('name'),sb.from('sales').select('*').order('created_at',{ascending:false}).limit(500),sb.from('purchases').select('*').order('created_at',{ascending:false}).limit(500),sb.from('cake_orders').select('*').order('created_at',{ascending:false}).limit(500)]);
+      state={items:i.data||[],sales:s.data||[],purchases:p.data||[],orders:o.data||[]};
+      const st=await sb.from('stock_on_hand').select('*');
+      if(!st.error&&st.data?.length){const map=new Map(st.data.map(z=>[z.item_id,z.quantity]));state.items=state.items.map(x=>({...x,stock_on_hand:map.has(x.id)?Number(map.get(x.id)??0):Number(x.stock_on_hand??0)}));}
+      render();
+    }
+    function render(){
+      const today=new Date().toISOString().slice(0,10);
+      const rev=state.sales.filter(x=>x.created_at?.slice(0,10)===today).reduce((a,x)=>a+Number(x.total||0),0);
+      const buy=state.purchases.filter(x=>x.created_at?.slice(0,10)===today).reduce((a,x)=>a+Number(x.total_cost||0),0);
+      kRev.textContent=fmt(rev);kBuy.textContent=fmt(buy);kOrders.textContent=state.orders.filter(x=>!['completed','cancelled'].includes(x.status)).length;
+      const sellable=state.items.filter(x=>Number(x.selling_price)>0);
+      const avgM=sellable.length?Math.round(sellable.reduce((a,x)=>a+((Number(x.selling_price)-Number(x.buying_cost||0))/Number(x.selling_price))*100,0)/sellable.length):0;
+      kMargin.textContent=avgM+'%';
+      const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10);return {d,v:state.sales.filter(x=>x.created_at?.slice(0,10)===d).reduce((a,x)=>a+Number(x.total||0),0)};});
+      const max=Math.max(1,...days.map(x=>x.v));
+      chart.innerHTML=days.map(x=>`<div class="bar-wrap"><div class="bar" style="height:${Math.round((x.v/max)*125)}px" title="${fmt(x.v)}"></div><span style="font-size:10px;color:var(--muted)">${x.d.slice(5)}</span></div>`).join('');
+      const low=state.items.filter(x=>x.is_active&&Number(x.stock_on_hand||0)<=Number(x.reorder_point||0));
+      lowStock.innerHTML=low.map(x=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(x.name)}</span><span class="badge bad">${x.stock_on_hand} ${esc(x.unit)}</span></div>`).join('')||'<span style="color:var(--muted)">All stock healthy.</span>';
+      renderCatalog();
+      bItem.innerHTML=state.items.filter(x=>x.is_active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      ordRows.innerHTML=state.orders.map(o=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><div><strong>${esc(o.customer_name)}</strong> · ${esc(o.flavor||'')} · ${esc(o.phone||'')}</div><span class="badge ok">${esc(o.status)}</span></div>`).join('')||'<span style="color:var(--muted)">No orders.</span>';
+    }
+    function renderCatalog(){
+      const term=(q?.value||'').toLowerCase();
+      catRows.innerHTML=state.items.filter(x=>x.name.toLowerCase().includes(term)).map(x=>{const p=Number(x.selling_price||0),c=Number(x.buying_cost||0),m=p>0?Math.round(((p-c)/p)*100)+'%':'—';return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.category_name||'—')}</td><td>${x.stock_on_hand||0}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${m}</td><td><span class="badge ${x.is_active?'ok':'bad'}">${x.is_active?'Active':'Archived'}</span></td><td><button class="btn sm" onclick="editItem('${x.id}')">Edit</button></td></tr>`;}).join('');
+    }
+    function openItem(){mId.value='';mTitle.textContent='Add Item';mName.value='';mCat.value='Pastries';mType.value='finished_good';mUnit.value='piece';mReorder.value='0';mCost.value='0';mPrice.value='0';mUrl.value='';mFile.value='';modal.classList.add('open');}
+    function editItem(id){const x=state.items.find(i=>i.id===id);if(!x)return;mId.value=x.id;mTitle.textContent='Edit Item';mName.value=x.name;mCat.value=x.category_name||'';mType.value=x.type||'finished_good';mUnit.value=x.unit||'piece';mReorder.value=x.reorder_point||0;mCost.value=x.buying_cost||0;mPrice.value=x.selling_price||0;mUrl.value=x.image_url||'';mFile.value='';modal.classList.add('open');}
+    async function saveItem(){
+      const name=mName.value.trim();if(!name)return alert('Name required');
+      let imgUrl=mUrl.value.trim()||null;const f=mFile.files?.[0];
+      if(f){const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';const path=`${mId.value||crypto.randomUUID()}/${Date.now()}.${ext}`;const {error}=await sb.storage.from('menu-images').upload(path,f,{upsert:true,contentType:f.type});if(error)return alert(error.message);imgUrl=sb.storage.from('menu-images').getPublicUrl(path).data.publicUrl;}
+      const obj={name,category_name:mCat.value||null,type:mType.value,unit:mUnit.value,reorder_point:Number(mReorder.value)||0,buying_cost:Number(mCost.value)||0,selling_price:Number(mPrice.value)||0,image_url:imgUrl};
+      const res=mId.value?await sb.from('items').update(obj).eq('id',mId.value):await sb.from('items').insert(obj);
+      if(res.error)return alert(res.error.message);modal.classList.remove('open');await refresh();
+    }
+    async function savePurchase(){const qty=Number(bQty.value),cost=Number(bCost.value);if(!qty||qty<=0)return alert('Invalid qty');const {data:r,error}=await sb.from('purchases').insert({item_id:bItem.value,quantity:qty,unit_cost:cost,total_cost:qty*cost,payment_method:bPay.value,supplier_note:bNote.value}).select().single();if(error)return alert(error.message);await sb.from('stock_movements').insert({item_id:bItem.value,movement_type:'purchase',quantity:qty,reference_id:r.id,note:bNote.value});bQty.value='';bCost.value='';bNote.value='';await refresh();alert('Purchase recorded');}
+    function exportCSV(){const csv=[['Date','Total','Payment','Notes'],...state.sales.map(x=>[x.created_at,x.total,x.payment_method,x.notes||''])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='bekos-sales.csv';a.click();}
+    function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='bekos-backup.json';a.click();}
+    boot();
+  </script>
+</body>
+</html>

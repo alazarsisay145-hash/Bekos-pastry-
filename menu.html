@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F4F2EE">
+  <title>Beko's Pastry — Bakery, Tortas &amp; Café</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#f4f2ee;--card:#fff;--ink:#151413;--muted:#686660;--line:#e3dfd7;--accent:#234e70;--gold:#9c6632;--ok:#15803d;--sans:"DM Sans",sans-serif;--serif:"Playfair Display",serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
+    a{color:inherit}
+    .wrap{max-width:1160px;margin:0 auto;padding:0 22px 64px}
+    header{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(244,242,238,.9);border-bottom:1px solid var(--line)}
+    .hdr{max-width:1160px;margin:0 auto;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .brand{font:600 24px/1 var(--serif)}.brand small{display:block;font:600 9px/1.5 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+    nav{display:flex;gap:18px;font-size:13px;font-weight:500}nav a{text-decoration:none}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:44px 0 36px}
+    h1{font:600 clamp(40px,6vw,66px)/1.02 var(--serif);letter-spacing:-.03em;margin:10px 0 14px}
+    .eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+    .lead{color:var(--muted);max-width:490px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+    .showcase{height:380px;border-radius:18px;background:linear-gradient(155deg,#2b1d14 0%,#6f4527 52%,#c48d56 100%);padding:28px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 20px 44px rgba(21,20,19,.14)}
+    .sec{padding:38px 0;border-top:1px solid var(--line)}
+    .sec-top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+    h2{font:600 32px/1.1 var(--serif);margin:4px 0 0}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+    .search{flex:1;min-width:220px;max-width:340px;padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
+    .cats{display:flex;gap:8px;flex-wrap:wrap}.cats button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+    .cats button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+    .card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#ece9e2;display:block}
+    .card-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .card h3{font:600 19px/1.2 var(--serif);margin:0}.card p{margin:0;color:var(--muted);font-size:13px;flex:1}
+    .card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+    .price{font-weight:700;color:var(--accent)}
+    .order-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:28px}
+    .estimator{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:14px}
+    .form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+    .field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;background:#fff}
+    .pill-ok{display:inline-flex;align-items:center;gap:6px;background:#eaf7ee;color:var(--ok);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);opacity:0;background:#151413;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;transition:.2s;z-index:50}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:880px){.hero,.grid,.order-grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr">
+      <div class="brand">Beko's Pastry<small>Bakery · Café · Hawassa</small></div>
+      <nav><a href="#menu">Menu</a><a href="#orders">Custom Tortas</a><a href="#visit">Visit</a><a href="./index.html">Portals</a></nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Turefat · Opposite Abem Hospital</div>
+        <h1>Freshly baked warmth, every single morning.</h1>
+        <p class="lead">Artisanal tortas, flaky pastries, specialty coffee, and custom celebration cakes prepared to order in Hawassa.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+          <a class="btn" href="#menu">Browse Menu</a>
+          <a class="btn ghost" href="#orders">Order Custom Cake</a>
+        </div>
+      </div>
+      <div class="showcase">
+        <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.85">Signature Craft</div>
+        <div style="font:600 30px/1.15 var(--serif);margin:6px 0">Belgian Chocolate Tortas &amp; Morning Viennoiserie</div>
+        <div style="font-size:13px;opacity:.9">Telebirr · CBE · Dashen · Awash · 097 315 0102</div>
+      </div>
+    </section>
+
+    <section class="sec" id="menu">
+      <div class="sec-top">
+        <div><div class="eyebrow">Daily Selection</div><h2>The Menu</h2></div>
+        <span class="pill-ok" id="menuStatus">Loading live catalog…</span>
+      </div>
+      <div class="controls">
+        <input class="search" id="searchInput" placeholder="Search tortas, croissants, coffee…">
+        <div class="cats" id="categories">
+          <button class="active" data-cat="All">All</button>
+          <button data-cat="Tortas">Tortas</button>
+          <button data-cat="Cake Slices">Cake slices</button>
+          <button data-cat="Pastries">Pastries</button>
+          <button data-cat="Drinks">Drinks</button>
+        </div>
+      </div>
+      <div class="grid" id="menuGrid"></div>
+    </section>
+
+    <section class="sec" id="orders">
+      <div class="order-grid">
+        <div>
+          <div class="eyebrow">Celebration Desk</div>
+          <h2>Custom tortas &amp; cakes.</h2>
+          <p class="lead">Submit your flavor, weight, inscription, and pickup window. Orders are saved offline if your connection drops and sync automatically.</p>
+          <div class="estimator">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)">Estimated Price Guide</div>
+            <div id="estPrice" style="font:700 28px/1.2 var(--serif);margin:6px 0">ETB 0</div>
+            <div class="lead" style="font-size:12px">Final quote confirmed by our pastry chef after reviewing design &amp; deposit.</div>
+          </div>
+          <p class="lead" id="queueStatus" style="display:none;font-size:13px;margin-top:12px"></p>
+        </div>
+        <form class="form" id="orderForm">
+          <div class="two">
+            <div class="field"><label>Customer Name *</label><input name="customer_name" required></div>
+            <div class="field"><label>Phone *</label><input name="phone" type="tel" required placeholder="09..."></div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label>Flavor *</label>
+              <select name="flavor" id="flavorSel" required>
+                <option value="">Choose flavor</option>
+                <option data-rate="1150">Chocolate</option>
+                <option data-rate="1050">Vanilla</option>
+                <option data-rate="1250">Red velvet</option>
+                <option data-rate="1200">Fruit</option>
+                <option data-rate="1300">Custom / discuss</option>
+              </select>
+            </div>
+            <div class="field"><label>Weight (kg) *</label><input name="weight_kg" id="weightInp" type="number" min=".5" step=".25" value="1" required></div>
+          </div>
+          <div class="two">
+            <div class="field"><label>Pickup Date *</label><input name="pickup_date" type="date" required></div>
+            <div class="field"><label>Pickup Time *</label><input name="pickup_time" type="time" required></div>
+          </div>
+          <div class="field"><label>Cake Inscription</label><input name="inscription" placeholder="Happy Birthday…"></div>
+          <div class="two">
+            <div class="field"><label>Payment Method</label><select name="payment_method"><option>Telebirr</option><option>CBE</option><option>Dashen</option><option>Awash</option></select></div>
+            <div class="field"><label>Payment Reference</label><input name="payment_reference" placeholder="Optional TX ID"></div>
+          </div>
+          <div class="field"><label>Design Notes</label><textarea name="notes" rows="3"></textarea></div>
+          <button class="btn" type="submit" style="width:100%">Submit Order Request</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="sec" id="visit">
+      <div class="eyebrow">Visit Us</div>
+      <h2>Turefat, Hawassa</h2>
+      <div class="two" style="margin-top:12px">
+        <div class="form">
+          <strong>Location &amp; Hours</strong>
+          <p class="lead" style="font-size:13px">Opposite Abem Hospital, Hawassa 1000 · Opens 7:00 AM Monday.</p>
+          <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Bekos+Pastry+Turefat+Hawassa" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+        <div class="form">
+          <strong>Direct Concierge</strong>
+          <p class="lead" style="font-size:13px">
+            <a href="tel:+251973150102">097 315 0102</a> · <a href="tel:+251923695369">0923695369</a><br>
+            <a href="https://www.instagram.com/bekospastry/" target="_blank" rel="noopener">Instagram (@bekospastry)</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const SUPABASE_URL='https://ixqmpjdwunywvqirgjcx.supabase.co';
+    const SUPABASE_ANON_KEY='sb_publishable_n9oteOIgodgNgFWI-zfOhA_AF1BHU4e';
+    const QUEUE_KEY='bekos_pending_demo_orders';
+    let sb=null;try{if(window.supabase?.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch{sb=null;}
+    const demoMenu=[
+      {name:'Chocolate cake slice',category:'Cake Slices',description:'Rich cocoa sponge & ganache.',price:85},
+      {name:'Butter croissant',category:'Pastries',description:'Laminated layers, baked fresh.',price:65},
+      {name:'Cappuccino',category:'Drinks',description:'Double espresso with micro-foam.',price:75},
+      {name:'Celebration torta',category:'Tortas',description:'Custom tiers; call for tasting.',price:1150}
+    ];
+    let menu=demoMenu,filter='All',query='';
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+    function getQueue(){try{const q=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');return Array.isArray(q)?q:[];}catch{return[];}}
+    function updateQueue(){const q=getQueue();const el=document.getElementById('queueStatus');el.style.display=q.length?'block':'none';if(q.length)el.textContent=`${q.length} offline order(s) queued for sync.`;}
+    async function flushQueue(){if(!sb||!navigator.onLine)return;const q=getQueue();if(!q.length)return;const rem=[];for(const e of q){const {created_at,...payload}=e;const {error}=await sb.from('cake_orders').insert(payload);if(error)rem.push(e);}localStorage.setItem(QUEUE_KEY,JSON.stringify(rem));updateQueue();if(rem.length<q.length)toast('Queued cake order(s) synced.');}
+    function calcEstimate(){const opt=flavorSel.selectedOptions[0];const rate=Number(opt?.dataset?.rate||1100);const kg=Number(weightInp.value||0);estPrice.textContent='ETB '+Math.round(rate*kg).toLocaleString('en-ET');}
+    function render(){
+      const list=menu.filter(x=>(filter==='All'||x.category===filter)&&(!query||`${x.name} ${x.description||''}`.toLowerCase().includes(query)));
+      menuGrid.innerHTML=list.map(x=>`<article class="card">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.display='none'">`:''}<div class="card-body"><h3>${esc(x.name)}</h3><p>${esc(x.description||x.category||'Prepared fresh daily.')}</p><div class="card-foot"><span class="price">ETB ${Number(x.selling_price??x.price??0).toLocaleString('en-ET')}</span><button class="btn ghost" style="padding:6px 11px;font-size:12px" onclick="prefillCake('${esc(x.name)}')">Request</button></div></div></article>`).join('')||'<p class="lead">No matching items.</p>';
+    }
+    function prefillCake(name){document.getElementById('orders').scrollIntoView({behavior:'smooth'});const notes=document.querySelector('[name="notes"]');if(notes&&!notes.value)notes.value=`Inspired by: ${name}`;}
+    categories.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;filter=e.target.dataset.cat;[...categories.children].forEach(b=>b.classList.toggle('active',b===e.target));render();});
+    searchInput.addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render();});
+    flavorSel.addEventListener('change',calcEstimate);weightInp.addEventListener('input',calcEstimate);
+    async function init(){
+      calcEstimate();updateQueue();
+      if(sb){await flushQueue();const {data,error}=await sb.from('public_menu').select('*').eq('is_active',true).order('category_name');if(!error&&data?.length){menu=data.map(x=>({name:x.name,category:x.category_name||'All',description:x.description,selling_price:x.selling_price,image_url:x.image_url}));menuStatus.textContent='Live menu · Synced';}else menuStatus.textContent='Sample menu (offline fallback)';}
+      render();
+    }
+    orderForm.addEventListener('submit',async e=>{
+      e.preventDefault();const f=new FormData(e.target);const d=String(f.get('pickup_date')||''),t=String(f.get('pickup_time')||''),ms=Date.parse(`${d}T${t}`);
+      if(!d||!t||Number.isNaN(ms))return toast('Pick a valid date and time.');
+      const order={customer_name:String(f.get('customer_name')).trim(),phone:String(f.get('phone')).trim(),flavor:f.get('flavor'),weight_kg:Number(f.get('weight_kg')),pickup_at:new Date(ms).toISOString(),inscription:String(f.get('inscription')||'').trim(),payment_method:f.get('payment_method'),payment_reference:String(f.get('payment_reference')||'').trim(),notes:String(f.get('notes')||'').trim(),status:'pending',total_amount:0,deposit_paid:0};
+      if(!sb){const q=getQueue();q.push({...order,created_at:new Date().toISOString()});localStorage.setItem(QUEUE_KEY,JSON.stringify(q));updateQueue();toast('Saved offline (demo mode).');e.target.reset();calcEstimate();return;}
+      const {error}=await sb.from('cake_orders').insert(order);
+      if(error){const q=getQueue();q.push({...order,created_at:new Date().toISOString()});localStorage.setItem(QUEUE_KEY,JSON.stringify(q));updateQueue();toast('Saved offline—will retry sync.');e.target.reset();calcEstimate();return;}
+      toast('Order sent! Our team will confirm shortly.');e.target.reset();calcEstimate();
+    });
+    window.addEventListener('online',flushQueue);init();
+  </script>
+</body>
+</html>
