@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F7F7F5">
+  <title>Beko's Pastry — Hawassa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#f7f7f5;--ink:#141413;--muted:#6c6d68;--line:#e5e5e0;--blue:#2b5b84;--card:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "DM Sans",sans-serif}
+    .wrap{max-width:960px;margin:0 auto;padding:48px 20px}
+    h1{font:600 clamp(34px,5vw,52px)/1.08 "Playfair Display",serif;margin:8px 0 12px}
+    .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--blue)}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+    .card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:var(--card);border:1px solid var(--line);padding:22px;text-decoration:none;color:inherit;border-radius:6px}
+    .card:hover{border-color:var(--blue)}
+    .card h2{font:600 22px "Playfair Display",serif;margin:0}
+    .cta{font-size:13px;font-weight:700;color:var(--blue)}
+    .foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="eyebrow">Turefat · Opposite Abem Hospital · Hawassa</div>
+    <h1>Beko's Pastry</h1>
+    <p class="muted">Choose your workspace. Customer ordering is public; staff and owner portals require Supabase authentication and role assignment.</p>
+    <section class="grid">
+      <a class="card" href="./menu.html">
+        <div>
+          <div class="eyebrow">Public</div>
+          <h2>Customer Menu</h2>
+          <p class="muted">Browse daily pastries, tortas, drinks, and submit custom cake orders.</p>
+        </div>
+        <span class="cta">Open menu.html →</span>
+      </a>
+      <a class="card" href="./staff.html">
+        <div>
+          <div class="eyebrow">Role: staff / manager / owner</div>
+          <h2>Staff Portal</h2>
+          <p class="muted">POS checkout, live cake order kitchen statuses, and usage/waste logs.</p>
+        </div>
+        <span class="cta">Open staff.html →</span>
+      </a>
+      <a class="card" href="./owner.html">
+        <div>
+          <div class="eyebrow">Role: owner</div>
+          <h2>Owner Console</h2>
+          <p class="muted">Full catalog &amp; photo management, purchasing, margins, exports, and KPIs.</p>
+        </div>
+        <span class="cta">Open owner.html →</span>
+      </a>
+    </section>
+    <footer class="foot">
+      <span>Tel: 097 315 0102 · 0923695369 · @bekospastry</span>
+      <span>Opens 7:00 AM Monday</span>
+    </footer>
+  </main>
+</body>
+</html>

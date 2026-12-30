@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F7F7F5">
+  <meta name="description" content="Freshly baked at Beko's Pastry in Turefat, Hawassa (opposite Abem Hospital).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Beko's Pastry — Bakery &amp; Café</title>
+  <style>
+    :root{--paper:#f7f7f5;--ink:#141413;--muted:#70716d;--line:#e5e5e0;--blue:#2b5b84;--sans:"DM Sans",sans-serif;--serif:"Playfair Display",serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px var(--sans)}
+    a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 25px}
+    .header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .logo{font:600 25px var(--serif)}.logo small{display:block;font:9px var(--sans);letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+    .links{display:flex;gap:20px;font-size:12px;white-space:nowrap}.links a{text-decoration:none}
+    .hero{padding:70px 0 65px;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+    .eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:10px;color:var(--blue)}
+    h1{font:600 clamp(43px,6vw,72px)/1.03 var(--serif);letter-spacing:-2px;margin:17px 0}
+    .hero p{max-width:440px;line-height:1.8;color:var(--muted)}
+    .hero-art{height:420px;background:#e9e5dc;position:relative;overflow:hidden}
+    .hero-art:before{content:"";position:absolute;width:68%;height:75%;left:16%;top:13%;border-radius:48% 48% 8px 8px;background:linear-gradient(145deg,#c58d56,#8d5430);box-shadow:inset -22px -15px 40px #53351d55}
+    .hero-art:after{content:"BEKO'S\A PASTRY";white-space:pre;position:absolute;bottom:28px;left:28px;color:#fff;font:500 15px var(--serif);letter-spacing:3px;line-height:1.5}
+    .btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:13px 18px;border:0;border-radius:3px;font-weight:600;font-size:12px;cursor:pointer}
+    .btn.outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+    .section{padding:48px 0;border-top:1px solid var(--line)}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+    h2{font:600 32px var(--serif);margin:6px 0}
+    .categories{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+    .categories button{background:transparent;border:1px solid var(--line);padding:9px 14px;color:var(--muted);cursor:pointer}
+    .categories button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .item{background:#fff;border:1px solid var(--line);padding:19px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between}
+    .item img{aspect-ratio:4/3;object-fit:cover;display:block;margin:-19px -19px 14px;width:calc(100% + 38px);background:#efeee9}
+    .item h3{font:600 18px var(--serif);margin:0}.item p{font-size:12px;color:var(--muted);margin:9px 0}
+    .price{font-weight:700;color:var(--blue)}
+    .order-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
+    .note{color:var(--muted);line-height:1.8;font-size:13px}
+    .form{background:#fff;border:1px solid var(--line);padding:24px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+    .field label{font-size:11px;font-weight:700}
+    .field input,.field select,.field textarea{width:100%;border:1px solid #dcded8;padding:11px;background:#fff;font:inherit;border-radius:2px}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .footer{padding:30px 0 45px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:11px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;background:#20211f;color:#fff;padding:13px 18px;transition:.2s;z-index:100;max-width:calc(100vw - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:700px){.wrap{padding:0 17px}.header{height:auto;padding:16px 0;flex-wrap:wrap;gap:10px}.links{gap:14px;font-size:11px}.hero{grid-template-columns:1fr;padding:48px 0;gap:25px}.hero-art{height:270px}.menu-grid{grid-template-columns:1fr 1fr}.order-layout{grid-template-columns:1fr;gap:20px}.two{grid-template-columns:1fr}.footer{flex-direction:column}}
+    @media(min-width:701px)and(max-width:950px){.menu-grid{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="logo">Beko's Pastry<small>Bakery · Café · Hawassa</small></div>
+      <nav class="links">
+        <a href="#menu">Our menu</a>
+        <a href="#orders">Custom orders</a>
+        <a href="#visit">Visit us</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Made fresh, served with care</div>
+        <h1>A little warmth,<br>in every bite.</h1>
+        <p>Thoughtfully baked breads, beautiful tortas, delicate pastries and good coffee. Welcome to Beko's Pastry in Turefat, Hawassa.</p>
+        <a class="btn" href="#menu">Explore the menu</a>
+      </div>
+      <div class="hero-art" role="img" aria-label="Warm bakery-inspired editorial artwork"></div>
+    </section>
+    <section class="section" id="menu">
+      <div class="section-head">
+        <div><div class="eyebrow">From our kitchen</div><h2>The menu</h2></div>
+        <span class="note" id="menuStatus">Loading menu…</span>
+      </div>
+      <div class="categories" id="categories">
+        <button class="active" data-cat="All">All</button>
+        <button data-cat="Tortas">Tortas</button>
+        <button data-cat="Cake Slices">Cake slices</button>
+        <button data-cat="Pastries">Pastries</button>
+        <button data-cat="Drinks">Drinks</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+    <section class="section" id="orders">
+      <div class="order-layout">
+        <div>
+          <div class="eyebrow">Made for your moment</div>
+          <h2>Custom tortas<br>&amp; celebration cakes.</h2>
+          <p class="note">Tell us what you have in mind. Submit your preferred flavor, size and pickup time. Our team will contact you to confirm availability, final details and payment.</p>
+          <p class="note">For urgent orders, call or message us directly before submitting.</p>
+          <p class="note" id="queueStatus" style="display:none"></p>
+        </div>
+        <form class="form" id="orderForm">
+          <div class="two">
+            <div class="field"><label>Your name *</label><input name="customer_name" required></div>
+            <div class="field"><label>Phone *</label><input name="phone" required type="tel"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label>Flavor *</label><select name="flavor" required><option value="">Choose flavor</option><option>Chocolate</option><option>Vanilla</option><option>Red velvet</option><option>Fruit</option><option>Custom / discuss</option></select></div>
+            <div class="field"><label>Weight (kg) *</label><input name="weight_kg" type="number" min=".5" step=".25" required></div>
+          </div>
+          <div class="two">
+            <div class="field"><label>Pickup date *</label><input name="pickup_date" type="date" required></div>
+            <div class="field"><label>Pickup time *</label><input name="pickup_time" type="time" required></div>
+          </div>
+          <div class="field"><label>Inscription on cake</label><input name="inscription" placeholder="Happy birthday…"></div>
+          <div class="two">
+            <div class="field"><label>Payment method</label><select name="payment_method"><option>Telebirr</option><option>CBE</option><option>Dashen</option><option>Awash</option></select></div>
+            <div class="field"><label>Transaction reference</label><input name="payment_reference" placeholder="If already paid"></div>
+          </div>
+          <div class="field"><label>Additional details</label><textarea name="notes" rows="3"></textarea></div>
+          <button class="btn" type="submit" style="width:100%">Send order request</button>
+          <p class="note" style="font-size:10px">This is an order request, not an instant booking. No payment is collected on this website.</p>
+        </form>
+      </div>
+    </section>
+    <section class="section" id="visit">
+      <div class="eyebrow">Come say hello</div>
+      <h2>Find us in Hawassa.</h2>
+      <div class="two">
+        <div>
+          <p class="note">Beko's Pastry · Turefat, Hawassa 1000 (opposite Abem Hospital)<br>Hours: Opens 7:00 AM Monday · Call for daily hours &amp; delivery.</p>
+          <a class="btn outline" href="https://www.google.com/maps/search/?api=1&amp;query=Bekos+Pastry+Turefat+Hawassa" target="_blank" rel="noopener">Open location in Maps</a>
+        </div>
+        <div>
+          <p class="note">Custom tortas, delivery &amp; sweet catering:</p>
+          <p><a href="tel:+251973150102">097 315 0102</a> · <a href="tel:+251923695369">0923695369</a> · <a href="https://www.instagram.com/bekospastry/" target="_blank" rel="noopener">Instagram (@bekospastry)</a></p>
+        </div>
+      </div>
+    </section>
+    <footer class="footer"><span>© <span id="year"></span> Beko's Pastry · Hawassa, Ethiopia</span><span>Freshly baked. Thoughtfully made.</span></footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const SUPABASE_URL='https://ixqmpjdwunywvqirgjcx.supabase.co';
+    const SUPABASE_ANON_KEY='sb_publishable_n9oteOIgodgNgFWI-zfOhA_AF1BHU4e';
+    const QUEUE_KEY='bekos_pending_demo_orders';
+    const configured=SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('YOUR_')&&SUPABASE_ANON_KEY.length>30;
+    let sb=null;
+    try{if(configured&&window.supabase?.createClient)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){sb=null;}
+    const demoMenu=[
+      {name:'Chocolate cake slice',category:'Cake Slices',description:'Rich cocoa, soft crumb.',price:85},
+      {name:'Butter croissant',category:'Pastries',description:'Flaky layers, baked fresh.',price:65},
+      {name:'Cappuccino',category:'Drinks',description:'Espresso with silky milk.',price:75},
+      {name:'Celebration torta',category:'Tortas',description:'Made to order; ask for sizes.',price:950}
+    ];
+    let menu=demoMenu,filter='All';
+    function show(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
+    const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function getQueue(){try{const q=JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');return Array.isArray(q)?q:[];}catch{return[];}}
+    function updateQueueStatus(){const el=document.getElementById('queueStatus');const q=getQueue();el.style.display=q.length?'block':'none';if(q.length)el.textContent=`${q.length} offline request(s) saved on this device.`;}
+    async function flushQueue(){if(!sb||!navigator.onLine)return;const q=getQueue();if(!q.length)return;const rem=[];for(const e of q){const {created_at,...payload}=e;const {error}=await sb.from('cake_orders').insert(payload);if(error)rem.push(e);}localStorage.setItem(QUEUE_KEY,JSON.stringify(rem));updateQueueStatus();if(rem.length<q.length)show('Queued order request(s) synced to the bakery.');}
+    function render(){const list=menu.filter(x=>filter==='All'||x.category===filter);document.getElementById('menuGrid').innerHTML=list.map(x=>`<article class="item">${x.image_url?`<img src="${safe(x.image_url)}" alt="${safe(x.name)}" loading="lazy" onerror="this.style.display='none'">`:''}<div><h3>${safe(x.name)}</h3><p>${safe(x.description||x.category||'Prepared fresh at Beko’s Pastry.')}</p></div><span class="price">ETB ${Number(x.selling_price??x.price??0).toLocaleString('en-ET')}</span></article>`).join('')||'<p class="note">No menu items in this category right now.</p>';}
+    document.getElementById('categories').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;filter=e.target.dataset.cat;document.querySelectorAll('.categories button').forEach(b=>b.classList.toggle('active',b===e.target));render();});
+    async function init(){
+      document.getElementById('year').textContent=new Date().getFullYear();
+      const statusEl=document.getElementById('menuStatus');
+      if(sb){
+        await flushQueue();
+        const {data,error}=await sb.from('public_menu').select('*').eq('is_active',true).order('category_name');
+        if(!error&&data?.length){menu=data.map(x=>({name:x.name,category:x.category_name||'All',description:x.description,selling_price:x.selling_price,image_url:x.image_url}));statusEl.textContent='Live menu · Freshly prepared daily';}
+        else statusEl.textContent=error?'Showing sample menu (offline/unavailable)':'Showing sample menu';
+      }else statusEl.textContent='Showing sample menu';
+      updateQueueStatus();render();
+    }
+    document.getElementById('orderForm').addEventListener('submit',async e=>{
+      e.preventDefault();const f=new FormData(e.target);
+      const date=String(f.get('pickup_date')||'').trim(),time=String(f.get('pickup_time')||'').trim(),pickupMs=Date.parse(`${date}T${time}`);
+      if(!date||!time||Number.isNaN(pickupMs))return show('Please choose a valid pickup date and time.');
+      const order={customer_name:String(f.get('customer_name')||'').trim(),phone:String(f.get('phone')||'').trim(),flavor:f.get('flavor'),weight_kg:Number(f.get('weight_kg')),pickup_at:new Date(pickupMs).toISOString(),inscription:String(f.get('inscription')||'').trim(),payment_method:f.get('payment_method'),payment_reference:String(f.get('payment_reference')||'').trim(),notes:String(f.get('notes')||'').trim(),status:'pending',total_amount:0,deposit_paid:0};
+      if(!sb){const q=getQueue();q.push({...order,created_at:new Date().toISOString()});localStorage.setItem(QUEUE_KEY,JSON.stringify(q));updateQueueStatus();show('Demo request saved on this device.');e.target.reset();return;}
+      const {error}=await sb.from('cake_orders').insert(order);
+      if(error){const q=getQueue();q.push({...order,created_at:new Date().toISOString()});localStorage.setItem(QUEUE_KEY,JSON.stringify(q));updateQueueStatus();show('Saved offline—will retry sync when connection returns.');e.target.reset();return;}
+      show('Order request sent. The bakery will contact you to confirm.');e.target.reset();
+    });
+    window.addEventListener('online',flushQueue);init();
+  </script>
+</body>
+</html>
