@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eef3f7"><title>Beko's Pastry — Hawassa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --bg1:#eef3f7;--bg2:#e4ebf2;--bg3:#f6f4ef;
+  --glass:rgba(255,255,255,0.68);--glass-strong:rgba(255,255,255,0.84);
+  --border:rgba(255,255,255,0.72);--line:rgba(20,32,48,0.12);
+  --ink:#13202c;--muted:#5c6c7a;--accent:#1f567a;--accent-2:#9c6632;
+  --ok:#15803d;--bad:#b91c1c;--warn:#b45309;
+  --shadow:0 18px 46px rgba(17,33,49,0.09);
+  --sans:"DM Sans",system-ui,-apple-system,sans-serif;
+  --serif:"Playfair Display",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);font:14px/1.55 var(--sans);
+  background:
+    radial-gradient(circle at 12% 14%, rgba(31,86,122,0.16), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(156,102,50,0.15), transparent 44%),
+    radial-gradient(circle at 55% 92%, rgba(43,115,150,0.12), transparent 48%),
+    linear-gradient(145deg,var(--bg1),var(--bg3) 55%,var(--bg2));
+  min-height:100vh;
+}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--border);box-shadow:var(--shadow)}
+.glass-strong{background:var(--glass-strong);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--border);box-shadow:var(--shadow)}
+
+    .wrap{max-width:1100px;margin:0 auto;padding:34px 20px 64px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 22px;border-radius:18px;margin-bottom:28px}
+    .brand{font:600 25px/1 var(--serif)}.brand small{display:block;font:600 10px/1.5 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+    .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;align-items:center;margin-bottom:24px}
+    h1{font:600 clamp(38px,5.5vw,60px)/1.03 var(--serif);letter-spacing:-.025em;margin:8px 0 12px}
+    .eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+    .card-meta{padding:22px;border-radius:18px}
+    .meta-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.meta-row:last-child{border-bottom:0}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .portal{display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:24px;border-radius:20px;text-decoration:none;color:inherit;transition:transform .2s ease,border-color .2s ease}
+    .portal:hover{transform:translateY(-4px);border-color:rgba(31,86,122,0.45)}
+    .badge{display:inline-block;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(31,86,122,0.12);color:var(--accent)}
+    .badge.gold{background:rgba(156,102,50,0.15);color:var(--accent-2)}
+    .portal h2{font:600 24px/1.15 var(--serif);margin:10px 0 6px}.portal p{margin:0;color:var(--muted);font-size:13.5px}
+    .cta{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line);font-weight:700;color:var(--accent);font-size:13px}
+    @media(max-width:900px){.hero,.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="glass-strong">
+      <div class="brand">Beko's Pastry<small>Turefat · Opp. Abem Hospital · Hawassa</small></div>
+      <div style="font-size:12px;color:var(--muted);font-weight:600">Glass Suite v4 · Supabase RBAC</div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Artisanal Bakery &amp; Café</div>
+        <h1>Refined glass.<br>Zero friction.</h1>
+        <p style="color:var(--muted);max-width:520px;margin:0">Dedicated interfaces for guests, floor staff, and the owner—with offline order queuing, live POS receipts, and resilient catalog saving.</p>
+      </div>
+      <div class="glass card-meta">
+        <div class="meta-row"><span style="color:var(--muted)">Phones</span><strong>097 315 0102 · 0923695369</strong></div>
+        <div class="meta-row"><span style="color:var(--muted)">Instagram</span><strong>@bekospastry</strong></div>
+        <div class="meta-row"><span style="color:var(--muted)">Payments</span><strong>Telebirr · CBE · Dashen · Awash</strong></div>
+        <div class="meta-row"><span style="color:var(--muted)">Hours</span><strong>Opens 7:00 AM Monday</strong></div>
+      </div>
+    </section>
+    <section class="grid">
+      <a class="glass portal" href="./menu.html">
+        <div><span class="badge">Customers</span><h2>Menu &amp; Cakes</h2><p>Search live items, filter categories, estimate ETB/kg cake prices, and queue orders offline.</p></div>
+        <div class="cta"><span>Open menu.html</span><span>→</span></div>
+      </a>
+      <a class="glass portal" href="./staff.html">
+        <div><span class="badge">Staff · Manager · Owner</span><h2>Staff Floor</h2><p>POS checkout, discounts, printable receipts, quick cake orders, and kitchen/waste logs.</p></div>
+        <div class="cta"><span>Open staff.html</span><span>→</span></div>
+      </a>
+      <a class="glass portal" href="./owner.html">
+        <div><span class="badge gold">Owner Only</span><h2>Owner Console</h2><p>Add/edit menu items reliably, upload photos, track payment rails, exports, and audit.</p></div>
+        <div class="cta"><span>Open owner.html</span><span>→</span></div>
+      </a>
+    </section>
+  </div>
+</body>
+</html>
