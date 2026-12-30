@@ -449,7 +449,15 @@
       SUPABASE_URL.startsWith('https://') &&
       !SUPABASE_URL.includes('YOUR_') &&
       SUPABASE_ANON_KEY.length > 30;
-    const sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let sb = null;
+    try {
+      if (configured && window.supabase?.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      sb = null;
+    }
 
     const demoMenu = [
       { name: 'Chocolate cake slice', category: 'Cake Slices', description: 'Rich cocoa, soft crumb.', price: 85 },
@@ -478,14 +486,40 @@
       }[c]));
     }
 
+    function getQueue() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
     function updateQueueStatus() {
       const el = document.getElementById('queueStatus');
-      const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      const q = getQueue();
       if (q.length > 0) {
         el.style.display = 'block';
         el.textContent = `${q.length} offline request(s) saved on this device.`;
       } else {
         el.style.display = 'none';
+      }
+    }
+
+    async function flushQueue() {
+      if (!sb || !navigator.onLine) return;
+      const q = getQueue();
+      if (!q.length) return;
+      const remaining = [];
+      for (const entry of q) {
+        const { created_at, ...payload } = entry;
+        const { error } = await sb.from('cake_orders').insert(payload);
+        if (error) remaining.push(entry);
+      }
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
+      updateQueueStatus();
+      if (remaining.length < q.length) {
+        show('Queued order request(s) synced to the bakery.');
       }
     }
 
@@ -518,6 +552,7 @@
       const statusEl = document.getElementById('menuStatus');
 
       if (sb) {
+        await flushQueue();
         const { data, error } = await sb
           .from('public_menu')
           .select('*')
@@ -527,7 +562,7 @@
         if (!error && data?.length) {
           menu = data.map(x => ({
             name: x.name,
-            category: x.category_name,
+            category: x.category_name || 'All',
             description: x.description,
             selling_price: x.selling_price,
             image_url: x.image_url
@@ -574,7 +609,7 @@
       };
 
       if (!sb) {
-        const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+        const q = getQueue();
         q.push({ ...order, created_at: new Date().toISOString() });
         localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
         updateQueueStatus();
@@ -585,7 +620,12 @@
 
       const { error } = await sb.from('cake_orders').insert(order);
       if (error) {
-        show('Could not submit: ' + error.message);
+        const q = getQueue();
+        q.push({ ...order, created_at: new Date().toISOString() });
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+        updateQueueStatus();
+        show('Saved offline—will retry sync when connection returns.');
+        e.target.reset();
         return;
       }
 
@@ -593,6 +633,7 @@
       e.target.reset();
     });
 
+    window.addEventListener('online', () => { flushQueue(); });
     init();
 
     if ('serviceWorker' in navigator) {
